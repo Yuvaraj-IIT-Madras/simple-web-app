@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Umami Analytics -->
+    <script defer src="http://localhost:3000/script.js" data-website-id="d4afb3a1-3856-4767-ba78-a5672485e2ee"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard-container">
+            <div class="header">
+                <h1>Dashboard</h1>
+                <button id="signoutBtn" class="btn btn-danger">Sign Out</button>
+            </div>
+            
+            <div class="dashboard-content">
+                <div class="welcome-card">
+                    <h2>Welcome, <span id="userName">User</span>!</h2>
+                    <p id="userEmail"></p>
+                </div>
+                
+                <div class="stats-card">
+                    <h3>Quick Stats</h3>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Page Views</span>
+                            <span class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Session Time</span>
+                            <span class="stat-value">0m 0s</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>About This App</h3>
+                    <p>This is a simple demonstration of a web application with basic authentication.</p>
+                    <ul>
+                        <li>User registration and login</li>
+                        <li>Session management</li>
+                        <li>Protected dashboard</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is authenticated
+        window.addEventListener('load', async () => {
+            const token = localStorage.getItem('authToken');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            
+            if (!token || !user) {
+                window.location.href = '/signin';
+                return;
+            }
+            
+            // Load user data
+            try {
+                const response = await fetch(`/api/user?token=${token}`);
+                if (!response.ok) {
+                    throw new Error('Unauthorized');
+                }
+                
+                const data = await response.json();
+                document.getElementById('userName').textContent = data.user.name;
+                document.getElementById('userEmail').textContent = data.user.email;
+            } catch (err) {
+                localStorage.clear();
+                window.location.href = '/signin';
+            }
+        });
+        
+        // Sign out handler
+        document.getElementById('signoutBtn').addEventListener('click', async () => {
+            const token = localStorage.getItem('authToken');
+            
+            try {
+                await fetch('/api/signout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token })
+                });
+            } catch (err) {
+                console.error('Error signing out:', err);
+            }
+            
+            localStorage.clear();
+            window.location.href = '/';
+        });
+    </script>
+</body>
+</html>
